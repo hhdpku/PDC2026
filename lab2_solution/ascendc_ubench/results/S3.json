@@ -1,0 +1,26 @@
+{
+  "param": "S3",
+  "component": "Scalar Unit",
+  "name": "scalar load latency",
+  "unit": "cycles",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 1,
+  "n": 4096,
+  "iters": 4096,
+  "block_dim": 1,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "cycles / loads",
+  "value": 25.2979,
+  "check_value": 4096,
+  "stats": {
+    "mean_ms": 0.06892,
+    "variance_ms2": 1.52244e-06,
+    "median_ms": 0.06908,
+    "samples_ms": [0.06906, 0.06912, 0.06828, 0.06974, 0.06774, 0.06942, 0.06724, 0.07196, 0.06824, 0.0697, 0.06804, 0.07096, 0.06836, 0.06988, 0.0679, 0.06908, 0.06712, 0.0694, 0.06724, 0.06992]
+  }
+}

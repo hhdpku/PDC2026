@@ -1,0 +1,26 @@
+{
+  "param": "M5",
+  "component": "MTE",
+  "name": "queued LOC-like DataCopy bandwidth",
+  "unit": "GB/s",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 4,
+  "n": 1048576,
+  "iters": 8,
+  "block_dim": 16,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "bytes / second",
+  "value": 668.149,
+  "check_value": 1,
+  "stats": {
+    "mean_ms": 0.100461,
+    "variance_ms2": 7.32987e-08,
+    "median_ms": 0.10044,
+    "samples_ms": [0.10072, 0.10028, 0.10116, 0.10008, 0.1004, 0.10018, 0.10056, 0.10012, 0.10032, 0.10036, 0.10054, 0.10044, 0.10044, 0.10038, 0.10052, 0.10022, 0.10054, 0.10046, 0.1011, 0.1004]
+  }
+}

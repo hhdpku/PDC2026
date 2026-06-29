@@ -1,0 +1,26 @@
+{
+  "param": "M8",
+  "component": "MTE",
+  "name": "queued DMA launch overhead",
+  "unit": "cycles",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 4,
+  "n": 16,
+  "iters": 1,
+  "block_dim": 1,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "small copy cycles",
+  "value": 11550,
+  "check_value": 1,
+  "stats": {
+    "mean_ms": 0.010674,
+    "variance_ms2": 2.44197e-05,
+    "median_ms": 0.0077,
+    "samples_ms": [0.01446, 0.00754, 0.0077, 0.00734, 0.00728, 0.01638, 0.0074, 0.0053, 0.00744, 0.0168, 0.00724, 0.01912, 0.00788, 0.0053, 0.00764, 0.01876, 0.00788, 0.00684, 0.01774, 0.01744]
+  }
+}

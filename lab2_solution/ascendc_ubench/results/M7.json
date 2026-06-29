@@ -1,0 +1,26 @@
+{
+  "param": "M7",
+  "component": "MTE",
+  "name": "queued DataCopy capacity probe",
+  "unit": "MB",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 4,
+  "n": 1048576,
+  "iters": 1,
+  "block_dim": 16,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "size scan knee",
+  "value": 4,
+  "check_value": 1,
+  "stats": {
+    "mean_ms": 0.017062,
+    "variance_ms2": 1.02516e-07,
+    "median_ms": 0.01708,
+    "samples_ms": [0.01798, 0.01698, 0.01736, 0.01686, 0.01712, 0.0166, 0.01732, 0.01668, 0.01708, 0.0174, 0.01706, 0.0168, 0.01702, 0.01688, 0.01712, 0.01672, 0.01728, 0.01712, 0.01726, 0.0166]
+  }
+}

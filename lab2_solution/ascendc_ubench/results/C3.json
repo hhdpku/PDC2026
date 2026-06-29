@@ -1,0 +1,26 @@
+{
+  "param": "C3",
+  "component": "Cube Unit",
+  "name": "DataCopy proxy for tile pipeline depth",
+  "unit": "instructions",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 4,
+  "n": 4096,
+  "iters": 8,
+  "block_dim": 1,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "queued copy loop depth",
+  "value": 8,
+  "check_value": 1,
+  "stats": {
+    "mean_ms": 0.01285,
+    "variance_ms2": 8.6378e-07,
+    "median_ms": 0.0134,
+    "samples_ms": [0.01238, 0.0132, 0.0122, 0.01346, 0.0121, 0.0135, 0.01182, 0.01378, 0.0135, 0.0138, 0.01244, 0.01332, 0.01092, 0.01366, 0.0136, 0.01382, 0.01122, 0.0134, 0.01136, 0.01352]
+  }
+}

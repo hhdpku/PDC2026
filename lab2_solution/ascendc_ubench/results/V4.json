@@ -1,0 +1,26 @@
+{
+  "param": "V4",
+  "component": "Vector Unit",
+  "name": "vector pipeline depth proxy",
+  "unit": "instructions",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 2,
+  "n": 4096,
+  "iters": 32,
+  "block_dim": 1,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "latency scan proxy",
+  "value": 32,
+  "check_value": 2,
+  "stats": {
+    "mean_ms": 0.04533,
+    "variance_ms2": 1.53074e-06,
+    "median_ms": 0.04624,
+    "samples_ms": [0.04626, 0.04428, 0.0473, 0.04404, 0.04674, 0.04428, 0.04656, 0.04408, 0.04642, 0.04424, 0.04624, 0.0445, 0.04658, 0.04388, 0.0464, 0.04408, 0.04656, 0.04396, 0.04636, 0.04384]
+  }
+}

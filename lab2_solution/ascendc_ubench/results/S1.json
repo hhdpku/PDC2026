@@ -1,0 +1,26 @@
+{
+  "param": "S1",
+  "component": "Scalar Unit",
+  "name": "scalar arithmetic latency",
+  "unit": "cycles",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 0,
+  "n": 1024,
+  "iters": 4096,
+  "block_dim": 1,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "cycles / iters",
+  "value": 9.94629,
+  "check_value": 4097,
+  "stats": {
+    "mean_ms": 0.028097,
+    "variance_ms2": 2.66921e-05,
+    "median_ms": 0.02716,
+    "samples_ms": [0.03188, 0.02594, 0.02916, 0.02716, 0.04124, 0.02616, 0.02574, 0.02418, 0.02578, 0.0347, 0.0249, 0.0348, 0.02718, 0.02766, 0.01572, 0.02758, 0.02552, 0.02604, 0.02604, 0.03456]
+  }
+}

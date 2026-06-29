@@ -1,0 +1,26 @@
+{
+  "param": "V1",
+  "component": "Vector Unit",
+  "name": "queued FP32 vector add latency",
+  "unit": "cycles",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 2,
+  "n": 4096,
+  "iters": 64,
+  "block_dim": 1,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "cycles / dependent loops",
+  "value": 2039.06,
+  "check_value": 2,
+  "stats": {
+    "mean_ms": 0.086086,
+    "variance_ms2": 3.62744e-06,
+    "median_ms": 0.087,
+    "samples_ms": [0.08736, 0.08442, 0.08722, 0.0843, 0.0903, 0.08426, 0.08984, 0.08448, 0.08734, 0.0842, 0.08714, 0.08442, 0.08742, 0.08452, 0.08728, 0.08438, 0.0872, 0.08424, 0.087, 0.0844]
+  }
+}

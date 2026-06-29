@@ -1,0 +1,26 @@
+{
+  "param": "C5",
+  "component": "Cube Unit",
+  "name": "DataCopy proxy for tile scaling throughput",
+  "unit": "GB/s",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 4,
+  "n": 262144,
+  "iters": 8,
+  "block_dim": 16,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "bytes / second",
+  "value": 516.858,
+  "check_value": 1,
+  "stats": {
+    "mean_ms": 0.033534,
+    "variance_ms2": 1.88578e-05,
+    "median_ms": 0.03246,
+    "samples_ms": [0.03038, 0.0333, 0.03082, 0.03178, 0.03026, 0.02908, 0.0302, 0.02856, 0.03046, 0.0375, 0.03668, 0.03696, 0.03536, 0.03482, 0.03246, 0.036, 0.03012, 0.03886, 0.03014, 0.04694]
+  }
+}

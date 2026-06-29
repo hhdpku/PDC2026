@@ -1,0 +1,26 @@
+{
+  "param": "V3",
+  "component": "Vector Unit",
+  "name": "queued vector throughput",
+  "unit": "ops/cycle",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 2,
+  "n": 1048576,
+  "iters": 4,
+  "block_dim": 16,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "elements / cycles",
+  "value": 33.7624,
+  "check_value": 2,
+  "stats": {
+    "mean_ms": 0.08284,
+    "variance_ms2": 9.16002e-08,
+    "median_ms": 0.08282,
+    "samples_ms": [0.083, 0.08244, 0.08282, 0.08262, 0.083, 0.0826, 0.08294, 0.08226, 0.08308, 0.0827, 0.08346, 0.08278, 0.08282, 0.08256, 0.08344, 0.0827, 0.08302, 0.08292, 0.08314, 0.0825]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "param": "S2",
+  "component": "Scalar Unit",
+  "name": "scalar throughput",
+  "unit": "ops/cycle",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 0,
+  "n": 1024,
+  "iters": 65536,
+  "block_dim": 1,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "iters / cycles",
+  "value": 0.264599,
+  "check_value": 65537,
+  "stats": {
+    "mean_ms": 0.164315,
+    "variance_ms2": 1.91012e-06,
+    "median_ms": 0.16512,
+    "samples_ms": [0.16512, 0.1629, 0.16574, 0.16294, 0.16588, 0.16298, 0.16612, 0.16272, 0.1652, 0.16262, 0.1659, 0.163, 0.1659, 0.16322, 0.16546, 0.163, 0.16578, 0.16294, 0.16564, 0.16324]
+  }
+}

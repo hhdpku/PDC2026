@@ -1,0 +1,26 @@
+{
+  "param": "C2",
+  "component": "Cube Unit",
+  "name": "DataCopy proxy for peak tile throughput",
+  "unit": "GB/s",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 4,
+  "n": 1048576,
+  "iters": 8,
+  "block_dim": 16,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "bytes / second",
+  "value": 668.948,
+  "check_value": 1,
+  "stats": {
+    "mean_ms": 0.100585,
+    "variance_ms2": 6.38596e-07,
+    "median_ms": 0.10032,
+    "samples_ms": [0.10078, 0.103, 0.09984, 0.1003, 0.09988, 0.10088, 0.09992, 0.10076, 0.10008, 0.10032, 0.10032, 0.1002, 0.1006, 0.1003, 0.1007, 0.10028, 0.10264, 0.10022, 0.10036, 0.10032]
+  }
+}

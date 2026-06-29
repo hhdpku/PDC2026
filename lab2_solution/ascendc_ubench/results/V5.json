@@ -1,0 +1,26 @@
+{
+  "param": "V5",
+  "component": "Vector Unit",
+  "name": "vector register/local access latency proxy",
+  "unit": "cycles",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 2,
+  "n": 1024,
+  "iters": 128,
+  "block_dim": 1,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "cycles / loops",
+  "value": 542.812,
+  "check_value": 2,
+  "stats": {
+    "mean_ms": 0.045655,
+    "variance_ms2": 1.34727e-06,
+    "median_ms": 0.04632,
+    "samples_ms": [0.04454, 0.04748, 0.04442, 0.04632, 0.04444, 0.04648, 0.04464, 0.04688, 0.0446, 0.04668, 0.04444, 0.0467, 0.0446, 0.04684, 0.04442, 0.04684, 0.04446, 0.04684, 0.04458, 0.0469]
+  }
+}

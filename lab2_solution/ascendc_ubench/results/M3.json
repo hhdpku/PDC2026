@@ -1,0 +1,26 @@
+{
+  "param": "M3",
+  "component": "MTE",
+  "name": "queued LOA-like DataCopy bandwidth",
+  "unit": "GB/s",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 4,
+  "n": 524288,
+  "iters": 8,
+  "block_dim": 16,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "bytes / second",
+  "value": 637.917,
+  "check_value": 1,
+  "stats": {
+    "mean_ms": 0.052612,
+    "variance_ms2": 4.30161e-08,
+    "median_ms": 0.0526,
+    "samples_ms": [0.05304, 0.0522, 0.05274, 0.05256, 0.05282, 0.05256, 0.05262, 0.05242, 0.0526, 0.0525, 0.05264, 0.05308, 0.05268, 0.05242, 0.05276, 0.05254, 0.05264, 0.05254, 0.05258, 0.0523]
+  }
+}

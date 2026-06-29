@@ -1,0 +1,26 @@
+{
+  "param": "M6",
+  "component": "MTE",
+  "name": "first queued DataCopy latency",
+  "unit": "cycles",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 4,
+  "n": 1024,
+  "iters": 1,
+  "block_dim": 1,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "small copy cycles",
+  "value": 25110,
+  "check_value": 1,
+  "stats": {
+    "mean_ms": 0.015114,
+    "variance_ms2": 2.8884e-05,
+    "median_ms": 0.01674,
+    "samples_ms": [0.02338, 0.0078, 0.01674, 0.00794, 0.01642, 0.01802, 0.01472, 0.01482, 0.00722, 0.0192, 0.01614, 0.02252, 0.00772, 0.01888, 0.00754, 0.01928, 0.01732, 0.01846, 0.0072, 0.02096]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "param": "V2",
+  "component": "Vector Unit",
+  "name": "queued FP32 vector multiply latency",
+  "unit": "cycles",
+  "implementation": "Ascend C TPipe/TQue queued DataCopy kernel",
+  "device": "npu:0",
+  "mode": 3,
+  "n": 4096,
+  "iters": 64,
+  "block_dim": 1,
+  "matrix_m": 0,
+  "matrix_n": 0,
+  "matrix_k": 0,
+  "repeat": 20,
+  "warmup": 5,
+  "formula": "cycles / dependent loops",
+  "value": 1995.94,
+  "check_value": 1,
+  "stats": {
+    "mean_ms": 0.084673,
+    "variance_ms2": 1.03297e-06,
+    "median_ms": 0.08516,
+    "samples_ms": [0.08652, 0.08516, 0.08386, 0.08524, 0.0837, 0.0849, 0.08334, 0.0855, 0.08364, 0.08544, 0.08366, 0.08538, 0.08398, 0.08522, 0.08342, 0.08586, 0.08358, 0.08626, 0.08346, 0.08534]
+  }
+}
