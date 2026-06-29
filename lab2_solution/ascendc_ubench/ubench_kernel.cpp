@@ -10,6 +10,8 @@ __aicore__ inline uint32_t MinU32(uint32_t a, uint32_t b)
     return a < b ? a : b;
 }
 
+constexpr uint32_t MAX_CYCLE_SLOTS = 256;
+
 class QueuedDataKernel {
 public:
     __aicore__ inline void Init(GM_ADDR a, GM_ADDR b, GM_ADDR c, uint32_t mode, uint32_t n, uint32_t iters)
@@ -101,7 +103,17 @@ private:
     uint32_t tileLen_;
 };
 
-extern "C" __global__ __aicore__ void ubench_kernel(GM_ADDR a, GM_ADDR b, GM_ADDR c,
+__aicore__ inline void WriteCycle(GM_ADDR cycles, uint64_t value)
+{
+    uint32_t idx = GetBlockIdx();
+    if (idx < MAX_CYCLE_SLOTS) {
+        GlobalTensor<uint64_t> cycleGlobal;
+        cycleGlobal.SetGlobalBuffer((__gm__ uint64_t *)cycles, MAX_CYCLE_SLOTS);
+        cycleGlobal.SetValue(idx, value);
+    }
+}
+
+extern "C" __global__ __aicore__ void ubench_kernel(GM_ADDR a, GM_ADDR b, GM_ADDR c, GM_ADDR cycles,
                                                     uint32_t mode, uint32_t n, uint32_t iters)
 {
     if (mode == 0) {
@@ -109,13 +121,17 @@ extern "C" __global__ __aicore__ void ubench_kernel(GM_ADDR a, GM_ADDR b, GM_ADD
         GlobalTensor<float> gc;
         ga.SetGlobalBuffer((__gm__ float *)a, n);
         gc.SetGlobalBuffer((__gm__ float *)c, n);
+        uint64_t start = static_cast<uint64_t>(GetSystemCycle());
         float x = ga.GetValue(0);
         for (uint32_t i = 0; i < iters; ++i) {
             x = x + 1.0f;
         }
+        PipeBarrier<PIPE_ALL>();
+        uint64_t end = static_cast<uint64_t>(GetSystemCycle());
         if (GetBlockIdx() == 0) {
             gc.SetValue(0, x);
         }
+        WriteCycle(cycles, end - start);
         return;
     }
 
@@ -124,26 +140,34 @@ extern "C" __global__ __aicore__ void ubench_kernel(GM_ADDR a, GM_ADDR b, GM_ADD
         GlobalTensor<float> gc;
         ga.SetGlobalBuffer((__gm__ float *)a, n);
         gc.SetGlobalBuffer((__gm__ float *)c, n);
+        uint64_t start = static_cast<uint64_t>(GetSystemCycle());
         float x = 0.0f;
         for (uint32_t i = 0; i < iters; ++i) {
             x += ga.GetValue((i * 17) % n);
         }
+        PipeBarrier<PIPE_ALL>();
+        uint64_t end = static_cast<uint64_t>(GetSystemCycle());
         if (GetBlockIdx() == 0) {
             gc.SetValue(0, x);
         }
+        WriteCycle(cycles, end - start);
         return;
     }
 
     QueuedDataKernel op;
     op.Init(a, b, c, mode, n, iters);
+    uint64_t start = static_cast<uint64_t>(GetSystemCycle());
     op.Process();
+    PipeBarrier<PIPE_ALL>();
+    uint64_t end = static_cast<uint64_t>(GetSystemCycle());
+    WriteCycle(cycles, end - start);
 }
 
 #ifndef ASCENDC_CPU_DEBUG
 void ubench_kernel_do(uint32_t coreDim, void *l2ctrl, void *stream, uint8_t *a, uint8_t *b, uint8_t *c,
-                      uint32_t mode, uint32_t n, uint32_t iters)
+                      uint8_t *cycles, uint32_t mode, uint32_t n, uint32_t iters)
 {
-    ubench_kernel<<<coreDim, l2ctrl, stream>>>(a, b, c, mode, n, iters);
+    ubench_kernel<<<coreDim, l2ctrl, stream>>>(a, b, c, cycles, mode, n, iters);
 }
 
 #endif

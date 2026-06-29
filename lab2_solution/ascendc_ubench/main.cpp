@@ -12,7 +12,7 @@
 
 #include "acl/acl.h"
 extern void ubench_kernel_do(uint32_t coreDim, void *l2ctrl, void *stream, uint8_t *a, uint8_t *b, uint8_t *c,
-                             uint32_t mode, uint32_t n, uint32_t iters);
+                             uint8_t *cycles, uint32_t mode, uint32_t n, uint32_t iters);
 
 #define CHECK_ACL(expr)                                                                                                 \
     do {                                                                                                                \
@@ -39,6 +39,8 @@ struct Spec {
     uint32_t nMat;
     uint32_t k;
 };
+
+constexpr uint32_t MAX_CYCLE_SLOTS = 256;
 
 static const std::vector<Spec> SPECS = {
     {"S1", "Scalar Unit", "scalar arithmetic latency", "cycles", 0, 1024, 4096, 1, 4096, "cycles / iters", false, 0, 0, 0},
@@ -95,12 +97,38 @@ static double Median(std::vector<float> v)
     return v.empty() ? 0.0 : v[v.size() / 2];
 }
 
+static double Mean64(const std::vector<uint64_t> &v)
+{
+    double acc = 0.0;
+    for (uint64_t x : v) {
+        acc += static_cast<double>(x);
+    }
+    return acc / std::max<size_t>(1, v.size());
+}
+
+static double Variance64(const std::vector<uint64_t> &v)
+{
+    double m = Mean64(v);
+    double acc = 0.0;
+    for (uint64_t x : v) {
+        double dx = static_cast<double>(x) - m;
+        acc += dx * dx;
+    }
+    return acc / std::max<size_t>(1, v.size());
+}
+
+static uint64_t Median64(std::vector<uint64_t> v)
+{
+    std::sort(v.begin(), v.end());
+    return v.empty() ? 0 : v[v.size() / 2];
+}
+
 int main(int argc, char **argv)
 {
     std::string param = argc > 1 ? argv[1] : "S1";
     int repeat = argc > 2 ? std::atoi(argv[2]) : 20;
     int warmup = argc > 3 ? std::atoi(argv[3]) : 5;
-    double freqGhz = argc > 4 ? std::atof(argv[4]) : 1.5;
+    // argv[4] is kept by run.sh for backward compatibility; cycles now come from GetSystemCycle().
     std::string outPath = argc > 5 ? argv[5] : "";
     const Spec *spec = FindSpec(param);
     if (spec == nullptr) {
@@ -116,6 +144,7 @@ int main(int argc, char **argv)
     uint8_t *a = nullptr;
     uint8_t *b = nullptr;
     uint8_t *c = nullptr;
+    uint8_t *cyclesDevice = nullptr;
     size_t bytesA = 0;
     size_t bytesB = 0;
     size_t bytesC = 0;
@@ -128,11 +157,14 @@ int main(int argc, char **argv)
     CHECK_ACL(aclrtMalloc(reinterpret_cast<void **>(&a), bytesA, ACL_MEM_MALLOC_HUGE_FIRST));
     CHECK_ACL(aclrtMalloc(reinterpret_cast<void **>(&b), bytesB, ACL_MEM_MALLOC_HUGE_FIRST));
     CHECK_ACL(aclrtMalloc(reinterpret_cast<void **>(&c), bytesC, ACL_MEM_MALLOC_HUGE_FIRST));
+    CHECK_ACL(aclrtMalloc(reinterpret_cast<void **>(&cyclesDevice), MAX_CYCLE_SLOTS * sizeof(uint64_t),
+                          ACL_MEM_MALLOC_HUGE_FIRST));
     CHECK_ACL(aclrtMemcpy(a, bytesA, host.data(), bytesA, ACL_MEMCPY_HOST_TO_DEVICE));
     CHECK_ACL(aclrtMemcpy(b, bytesB, host.data(), bytesB, ACL_MEMCPY_HOST_TO_DEVICE));
+    std::vector<uint64_t> zeroCycles(MAX_CYCLE_SLOTS, 0);
 
     auto launch = [&]() {
-        ubench_kernel_do(blockDim, nullptr, stream, a, b, c, spec->mode, spec->n, spec->iters);
+        ubench_kernel_do(blockDim, nullptr, stream, a, b, c, cyclesDevice, spec->mode, spec->n, spec->iters);
     };
 
     for (int i = 0; i < warmup; ++i) {
@@ -141,12 +173,17 @@ int main(int argc, char **argv)
     CHECK_ACL(aclrtSynchronizeStream(stream));
 
     std::vector<float> samples;
+    std::vector<uint64_t> cycleSamples;
     samples.reserve(repeat);
+    cycleSamples.reserve(repeat);
+    std::vector<uint64_t> cycleHost(MAX_CYCLE_SLOTS, 0);
     for (int i = 0; i < repeat; ++i) {
         aclrtEvent start = nullptr;
         aclrtEvent stop = nullptr;
         CHECK_ACL(aclrtCreateEvent(&start));
         CHECK_ACL(aclrtCreateEvent(&stop));
+        CHECK_ACL(aclrtMemcpy(cyclesDevice, MAX_CYCLE_SLOTS * sizeof(uint64_t), zeroCycles.data(),
+                              MAX_CYCLE_SLOTS * sizeof(uint64_t), ACL_MEMCPY_HOST_TO_DEVICE));
         CHECK_ACL(aclrtRecordEvent(start, stream));
         launch();
         CHECK_ACL(aclrtRecordEvent(stop, stream));
@@ -154,12 +191,16 @@ int main(int argc, char **argv)
         float ms = 0.0f;
         CHECK_ACL(aclrtEventElapsedTime(&ms, start, stop));
         samples.push_back(ms);
+        CHECK_ACL(aclrtMemcpy(cycleHost.data(), MAX_CYCLE_SLOTS * sizeof(uint64_t), cyclesDevice,
+                              MAX_CYCLE_SLOTS * sizeof(uint64_t), ACL_MEMCPY_DEVICE_TO_HOST));
+        cycleSamples.push_back(*std::max_element(cycleHost.begin(), cycleHost.end()));
         CHECK_ACL(aclrtDestroyEvent(start));
         CHECK_ACL(aclrtDestroyEvent(stop));
     }
 
     double medianMs = Median(samples);
-    double cycles = medianMs * 1.0e-3 * freqGhz * 1.0e9;
+    uint64_t medianCycles = Median64(cycleSamples);
+    double cycles = static_cast<double>(medianCycles);
     double value = cycles;
     if (std::strcmp(spec->unit, "cycles") == 0) {
         value = cycles / std::max(1.0, spec->opCount);
@@ -208,12 +249,23 @@ int main(int argc, char **argv)
     *os << "    \"mean_ms\": " << Mean(samples) << ",\n";
     *os << "    \"variance_ms2\": " << Variance(samples) << ",\n";
     *os << "    \"median_ms\": " << medianMs << ",\n";
+    *os << "    \"mean_cycles\": " << Mean64(cycleSamples) << ",\n";
+    *os << "    \"variance_cycles2\": " << Variance64(cycleSamples) << ",\n";
+    *os << "    \"median_cycles\": " << medianCycles << ",\n";
     *os << "    \"samples_ms\": [";
     for (size_t i = 0; i < samples.size(); ++i) {
         if (i != 0) {
             *os << ", ";
         }
         *os << samples[i];
+    }
+    *os << "],\n";
+    *os << "    \"cycle_samples\": [";
+    for (size_t i = 0; i < cycleSamples.size(); ++i) {
+        if (i != 0) {
+            *os << ", ";
+        }
+        *os << cycleSamples[i];
     }
     *os << "]\n";
     *os << "  }\n";
@@ -222,6 +274,7 @@ int main(int argc, char **argv)
     CHECK_ACL(aclrtFree(a));
     CHECK_ACL(aclrtFree(b));
     CHECK_ACL(aclrtFree(c));
+    CHECK_ACL(aclrtFree(cyclesDevice));
     CHECK_ACL(aclrtDestroyStream(stream));
     CHECK_ACL(aclrtResetDevice(0));
     CHECK_ACL(aclFinalize());
