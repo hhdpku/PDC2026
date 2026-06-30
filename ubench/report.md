@@ -205,9 +205,33 @@ Cube 相关 C1/C2/C3/C5 当前是 DataCopy proxy，不是 Mmad 峰值。它们�
 
 ## 8. 运行与复现
 
+本实验的每个 microbenchmark 可以独立运行。进入代码目录后，给 `run.sh` 传入参数名即可只运行对应项，并覆盖写入 `results/PARAM.json`：
+
 ```bash
-cd /home/u2300013222/bench/lab2_solution/ascendc_ubench
-SOC_VERSION=Ascend910_9362 bash run.sh
+cd /home/u2300013222/bench/ubench/ascendc_ubench
+SOC_VERSION=Ascend910_9362 bash run.sh S1 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh S2 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh S3 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh V1 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh V2 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh V3 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh V4 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh V5 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh C1 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh C2 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh C3 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh C4 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh C5 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh M1 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh M2 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh M3 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh M4 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh M5 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh M6 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh M7 20 5 1.5
+SOC_VERSION=Ascend910_9362 bash run.sh M8 20 5 1.5
 ```
 
-默认会运行 21 项：`S1 S2 S3 V1 V2 V3 V4 V5 C1 C2 C3 C4 C5 M1 M2 M3 M4 M5 M6 M7 M8`。
+参数含义依次为 `PARAM repeat warmup freq_ghz`。本报告使用 `repeat=20`、`warmup=5`；第四个参数只为兼容旧命令保留，cycle 由 kernel 内 `GetSystemCycle()` 写回，不依赖频率换算。
+
+如果不传 `PARAM` 直接执行 `SOC_VERSION=Ascend910_9362 bash run.sh`，脚本会按 `S1 S2 S3 V1 V2 V3 V4 V5 C1 C2 C3 C4 C5 M1 M2 M3 M4 M5 M6 M7 M8` 顺序自动逐项运行全部参数。
